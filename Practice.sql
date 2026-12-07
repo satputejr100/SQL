@@ -1,46 +1,58 @@
-USE practice;
-CREATE TABLE Customers(
-Customer_ID INT PRIMARY KEY,
-Firstname VARCHAR(200),
-Lastname VARCHAR(200),
-Email VARCHAR(200),
-Phone VARCHAR(15),
-AccountCreationDate DATE
+CREATE DATABASE BankDB;
+USE BankDB;
+CREATE DATABASE BankPractice;
+DROP DATABASE BankPractice;
+CREATE TABLE customers(
+customer_id int PRIMARY KEY,
+Full_name VARCHAR(100) NOT NULL,
+Email VARCHAR(100) UNIQUE,
+Phone VARCHAR(15) UNIQUE,
+city varchar(50),
+DOB DATE
 );
 
-CREATE TABLE employee (
-employee_name varchar(255) PRIMARY KEY,
-employee_email varchar(255) NOT NULL,
-Phone_no bigint NOT NULL,
-designation varchar(100) NOT NULL
+CREATE TABLE branches(
+branch_id int primary key,
+branch_name varchar(100) NOT NULL,
+city varchar(50) NOT NULL,
+ifsc_code varchar(50) UNIQUE
+);
+
+CREATE TABLE accounts(
+account_id int primary key,
+customer_id int,
+branch_id int,
+account_type varchar(30) not null,
+balance decimal(12,2) default 0,
+opening_date DATE not null,
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+FOREIGN KEY (branch_id) REFERENCES branches(branch_id)
 );
 
 
+create table transactions(
+transaction_id int primary key,
+account_id int,
+transaction_type varchar(20) NOT NULL,
+amount decimal(12,2) not null,
+transaction_date datetime not null,
+FOREIGN KEY (account_id) REFERENCES accounts(account_id)
+);
 
-INSERT INTO employee(employee_name, employee_email, Phone_no, designation)
-VALUES ('Aarav Sharma', 'aarav.sharma@example.com', '9823012345', 'Software Engineer'),
-  ('Priya Patel', 'priya.patel@example.com', '9822023456', 'Product Manager'),
-  ('Rohan Kulkarni', 'rohan.kulkarni@example.com', '9850034567', 'Data Analyst'),
-  ('Ananya Deshmukh', 'ananya.deshmukh@example.com', '9881045678', 'UX Designer'),
-  ('Vikram Joshi', 'vikram.joshi@example.com', '9890056789', 'DevOps Engineer'),
-  ('Neha Verma', 'neha.verma@example.com', '9765067890', 'HR Specialist'),
-  ('Siddharth Nair', 'siddharth.nair@example.com', '9922078901', 'QA Engineer'),
-  ('Kavita Rao', 'kavita.rao@example.com', '9823189012', 'Marketing Lead'),
-  ('Aditya Mehta', 'aditya.mehta@example.com', '9860090123', 'Backend Developer'),
-  ('Sneha Iyer', 'sneha.iyer@example.com', '9764001234', 'Business Analyst');
 
-CREATE TABLE department(
-department_id bigint primary key,
-department_name varchar(100) NOT NULL);
+create table Loans(
+load_id int primary key,
+account_id int,
+loan_type varchar(50) not null,
+loan_amount decimal(12,2) not null,
+interest_rate decimal(5,2) not null,
+foreign key (account_id) REFERENCES accounts(account_id)
+);
 
-INSERT INTO department (department_id, department_name) VALUES
-(1, 'Human Resources'),
-(2, 'Finance and Accounting'),
-(3, 'Engineering'),
-(4, 'Product Management'),
-(5, 'Marketing'),
-(6, 'Sales'),
-(7, 'Customer Support'),
-(8, 'Information Technology'),
-(9, 'Legal and Compliance'),
-(10, 'Operations');
+Alter table Loans
+add constraint loan_amount 
+check (loan_amount > 0);
+
+
+truncate temporary_accounts;
+DROP Table temporary_accounts;
